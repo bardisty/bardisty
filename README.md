@@ -1,0 +1,14 @@
+![bardisty, sunset at Bixby Creek Bridge on the California coast](./bardisty-film.svg)
+
+I build ComfyUI nodes and command-line tools.
+
+### Latest releases
+
+<!-- releases:start -->
+- [Open H3 Regenerate 2K v0.1.2](https://github.com/bardisty/comfyui-open-h3-regenerate-2k/releases/tag/v0.1.2)<br>
+  Faster decoding for long videos
+- [FilmComp v0.10.0](https://github.com/bardisty/comfyui-filmcomp/releases/tag/v0.10.0)<br>
+  Finish a shot in one node
+- [Topaz API v0.3.0](https://github.com/bardisty/comfyui-topaz-api/releases/tag/v0.3.0)<br>
+  Estimate credits and recover jobs
+<!-- releases:end -->

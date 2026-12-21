@@ -1,0 +1,36 @@
+name: Update profile releases
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: profile-releases
+
+jobs:
+  refresh:
+    if: github.repository == 'bardisty/bardisty' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test the updater
+        run: python3 -B -m unittest discover -s scripts
+      - name: Fetch published releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/releases.py
+      - name: Commit the README if it changed
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "Refresh latest releases"
+          git push
