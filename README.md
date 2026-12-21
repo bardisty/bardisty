@@ -1,6 +1,6 @@
 <p>
   <picture>
-    <img src="./bardisty-film.svg" alt="Sunset over the Pacific at Bixby Creek Bridge in Big Sur, California" width="100%">
+    <img src="./banner.svg" alt="Sunset over the Pacific at Bixby Creek Bridge in Big Sur, California" width="100%">
   </picture>
 </p>
 
