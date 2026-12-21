@@ -74,6 +74,7 @@ class ProfileTests(TestCase):
             {"key": "shell", "value": "bash"},
             {"key": "browser", "value": "Zen"},
             {"key": "terminal", "value": "Warp"},
+            {"key": "ai-tool", "value": "T3 Code"},
         ]
         fetch.side_effect = [response(entries), response(entries)]
         profile.update(self.path, "setup")
@@ -81,7 +82,7 @@ class ProfileTests(TestCase):
         self.assertEqual(request.full_url, "https://ymmv.fyi/api/v1/u/bardisty")
         self.assertFalse(request.has_header("Authorization"))
         line = (
-            "**Currently using** `Zed` `Warp` `bash` `mise` `Zen` `Lilex` `Ubuntu (WSL)`"
+            "**Currently using** `Zed` `T3 Code` `Warp` `bash` `mise` `Zen` `Lilex` `Ubuntu (WSL)`"
             "\u2002[Full setup](https://ymmv.fyi/bardisty)"
         ).encode("utf-8")
         self.assertEqual(self.path.read_bytes(), self.original.replace(b"Old setup", line))

@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 
 README = Path(__file__).resolve().parents[1] / "README.md"
 COUNT = 3
-SETUP_KEYS = ("editor", "terminal", "shell", "version-manager", "browser", "font", "os")
+SETUP_KEYS = ("editor", "ai-tool", "terminal", "shell", "version-manager", "browser", "font", "os")
 
 NAMES = {
     "bardisty/comfyui-filmcomp": "FilmComp",
