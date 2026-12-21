@@ -1,4 +1,6 @@
-![bardisty, sunset at Bixby Creek Bridge on the California coast](./bardisty-film.svg)
+<picture>
+  <img src="./bardisty-film.svg" alt="bardisty, sunset at Bixby Creek Bridge on the California coast" width="100%">
+</picture>
 
 I build ComfyUI nodes and command-line tools.
 
