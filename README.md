@@ -18,5 +18,5 @@ I build ComfyUI nodes and command-line tools.
 <!-- releases:end -->
 
 <!-- setup:start -->
-**Currently using** `Zed` `Warp` `bash` `mise` `Zen` `Lilex` `Ubuntu (WSL)` [Full setup](https://ymmv.fyi/bardisty)
+**Currently using** `Zed` `T3 Code` `Warp` `bash` `mise` `Zen` `Lilex` `Ubuntu (WSL)` [Full setup](https://ymmv.fyi/bardisty)
 <!-- setup:end -->
