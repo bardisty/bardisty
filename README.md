@@ -14,4 +14,5 @@ I build ComfyUI nodes and command-line tools.
 <!-- releases:end -->
 
 <!-- setup:start -->
+**Currently using** `Zed` `Warp` `bash` `mise` [My setup](https://ymmv.fyi/bardisty)
 <!-- setup:end -->
