@@ -1,6 +1,8 @@
-<picture>
-  <img src="./bardisty-film.svg" alt="bardisty, sunset at Bixby Creek Bridge on the California coast" width="100%">
-</picture>
+<p>
+  <picture>
+    <img src="./bardisty-film.svg" alt="Sunset over the Pacific at Bixby Creek Bridge in Big Sur, California" width="100%">
+  </picture>
+</p>
 
 I build ComfyUI nodes and command-line tools.
 
