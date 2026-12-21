@@ -1,5 +1,6 @@
-"""Refresh the three latest public releases in the profile README."""
+"""Refresh the profile README from GitHub and the public YMMV profile."""
 
+import argparse
 import html
 import json
 import os
@@ -10,9 +11,8 @@ from urllib.request import Request, urlopen
 
 
 README = Path(__file__).resolve().parents[1] / "README.md"
-START = "<!-- releases:start -->"
-END = "<!-- releases:end -->"
 COUNT = 3
+SETUP_KEYS = ("editor", "terminal", "shell", "version-manager")
 
 NAMES = {
     "bardisty/comfyui-filmcomp": "FilmComp",
@@ -86,9 +86,13 @@ def summary(release, name):
     return ""
 
 
-def plain(text):
+def normalize(text):
     text = re.sub(r"\s*[\u2014\u00b7|]\s*", ", ", text)
-    text = html.escape(" ".join(text.split()), quote=False)
+    return " ".join(text.split())
+
+
+def plain(text):
+    text = html.escape(normalize(text), quote=False)
     return re.sub(r"([\\\[\]*_\x60~])", r"\\\1", text)
 
 
@@ -103,22 +107,78 @@ def entry(repo, release):
     return link + f"<br>\n  {plain(note)}" if note else link
 
 
-def update(path=README):
+def releases():
+    return "\n".join(entry(*item) for item in latest())
+
+
+def code_span(value):
+    """Keep tool names literal, including any embedded Markdown."""
+    value = normalize(value)
+    fence = "`" * (1 + max((len(run) for run in re.findall(r"`+", value)), default=0))
+    if value.startswith("`") or value.endswith("`"):
+        value = f" {value} "
+    return f"{fence}{value}{fence}"
+
+
+def setup():
+    request = Request(
+        "https://ymmv.fyi/api/v1/u/bardisty",
+        headers={"Accept": "application/json", "User-Agent": "bardisty-profile"},
+    )
+    with urlopen(request, timeout=20) as response:
+        profile = json.load(response)
+    if (
+        not isinstance(profile, dict)
+        or profile.get("schema_version") != 1
+        or str(profile.get("handle")).casefold() != "bardisty"
+        or not isinstance(profile.get("entries"), list)
+    ):
+        raise ValueError("Unexpected YMMV profile or schema")
+
+    tools = {}
+    for item in profile["entries"]:
+        if not isinstance(item, dict) or not isinstance(item.get("key"), str):
+            raise ValueError("Malformed YMMV entry")
+        key = item["key"]
+        if key in SETUP_KEYS:
+            value = item.get("value")
+            if not isinstance(value, str) or not value.strip() or key in tools:
+                raise ValueError(f"Invalid or duplicate YMMV entry for {key}")
+            tools[key] = code_span(value)
+    if not tools:
+        raise ValueError("No selected tools in the YMMV profile")
+    labels = " ".join(tools[key] for key in SETUP_KEYS if key in tools)
+    return f"**Currently using** {labels} [My setup](https://ymmv.fyi/bardisty)"
+
+
+SECTIONS = {"releases": releases, "setup": setup}
+
+
+def update(path=README, section=None):
     original = path.read_bytes().decode("utf-8")
-    if original.count(START) != 1 or original.count(END) != 1 or original.index(END) < original.index(START):
-        raise ValueError("Expected one ordered pair of release markers")
-    before, _, rest = original.partition(START)
-    _, _, after = rest.partition(END)
-    block = "\n".join([START, *(entry(*item) for item in latest()), END])
-    if "\r\n" in original:
-        block = block.replace("\n", "\r\n")
-    updated = before + block + after
+    newline = "\r\n" if "\r\n" in original else "\n"
+    # Require complete, non-overlapping blocks before replacing any content.
+    pattern = r"^<!-- (releases|setup):(start|end) -->(?:\r?\n|\Z)"
+    markers = list(re.finditer(pattern, original, re.M))
+    expected = [(name, edge) for name in SECTIONS for edge in ("start", "end")]
+    if [marker.groups() for marker in markers] != expected:
+        raise ValueError("Expected one ordered pair of markers for each profile section")
+    updated = original
+    # Work backwards so the original offsets stay valid when updating both.
+    for start, end in reversed(list(zip(markers[::2], markers[1::2]))):
+        name = start.group(1)
+        if section is not None and name != section:
+            continue
+        content = SECTIONS[name]().replace("\n", newline)
+        updated = updated[:start.end()] + content + newline + updated[end.start():]
     if updated != original:
         path.write_bytes(updated.encode("utf-8"))
-        print("Updated the release list.")
+        print("Updated the profile README.")
     else:
-        print("The release list is up to date.")
+        print("The profile README is up to date.")
 
 
 if __name__ == "__main__":
-    update()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("section", nargs="?", choices=SECTIONS)
+    update(section=parser.parse_args().section)

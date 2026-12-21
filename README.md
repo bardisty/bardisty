@@ -12,3 +12,6 @@ I build ComfyUI nodes and command-line tools.
 - [Topaz API v0.3.0](https://github.com/bardisty/comfyui-topaz-api/releases/tag/v0.3.0)<br>
   Estimate credits and recover jobs
 <!-- releases:end -->
+
+<!-- setup:start -->
+<!-- setup:end -->

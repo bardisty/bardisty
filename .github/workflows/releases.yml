@@ -1,4 +1,4 @@
-name: Update profile releases
+name: Update profile releases and setup
 
 on:
   schedule:
@@ -18,12 +18,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test the updater
+        id: tests
         run: python3 -B -m unittest discover -s scripts
       - name: Fetch published releases
+        id: releases
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 -B scripts/releases.py
+        run: python3 -B scripts/update_profile.py releases
+      - name: Fetch public setup from YMMV
+        id: setup
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
+        run: python3 -B scripts/update_profile.py setup
       - name: Commit the README if it changed
+        if: ${{ !cancelled() && (steps.releases.outcome == 'success' || steps.setup.outcome == 'success') }}
         run: |
           if git diff --quiet -- README.md; then
             echo "No changes to publish."
@@ -32,5 +39,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md
-          git commit -m "Refresh latest releases"
+          git commit -m "Refresh profile README"
           git push
