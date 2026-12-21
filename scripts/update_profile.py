@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 
 README = Path(__file__).resolve().parents[1] / "README.md"
 COUNT = 3
-SETUP_KEYS = ("editor", "terminal", "shell", "version-manager")
+SETUP_KEYS = ("editor", "terminal", "shell", "version-manager", "browser", "font", "os")
 
 NAMES = {
     "bardisty/comfyui-filmcomp": "FilmComp",
@@ -148,7 +148,7 @@ def setup():
     if not tools:
         raise ValueError("No selected tools in the YMMV profile")
     labels = " ".join(tools[key] for key in SETUP_KEYS if key in tools)
-    return f"**Currently using** {labels} [My setup](https://ymmv.fyi/bardisty)"
+    return f"**Currently using** {labels}\u2002[Full setup](https://ymmv.fyi/bardisty)"
 
 
 SECTIONS = {"releases": releases, "setup": setup}

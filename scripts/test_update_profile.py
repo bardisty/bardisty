@@ -68,8 +68,11 @@ class ProfileTests(TestCase):
         entries = [
             {"key": "version-manager", "value": "mise"},
             {"key": "editor", "value": "Zed"},
-            {"key": "os", "value": "Ubuntu"},
+            {"key": "os", "value": "Ubuntu (WSL)"},
+            {"key": "theme", "value": "base16_bright"},
+            {"key": "font", "value": "Lilex"},
             {"key": "shell", "value": "bash"},
+            {"key": "browser", "value": "Zen"},
             {"key": "terminal", "value": "Warp"},
         ]
         fetch.side_effect = [response(entries), response(entries)]
@@ -77,7 +80,10 @@ class ProfileTests(TestCase):
         request = fetch.call_args.args[0]
         self.assertEqual(request.full_url, "https://ymmv.fyi/api/v1/u/bardisty")
         self.assertFalse(request.has_header("Authorization"))
-        line = b"**Currently using** `Zed` `Warp` `bash` `mise` [My setup](https://ymmv.fyi/bardisty)"
+        line = (
+            "**Currently using** `Zed` `Warp` `bash` `mise` `Zen` `Lilex` `Ubuntu (WSL)`"
+            "\u2002[Full setup](https://ymmv.fyi/bardisty)"
+        ).encode("utf-8")
         self.assertEqual(self.path.read_bytes(), self.original.replace(b"Old setup", line))
         with patch.object(Path, "write_bytes") as write:
             profile.update(self.path, "setup")
@@ -87,7 +93,7 @@ class ProfileTests(TestCase):
     def test_sparse_setup_and_markdown_in_tool_names(self, fetch):
         fetch.return_value = response([{"key": "editor", "value": "A`B\n[link](url)"}])
         profile.update(self.path, "setup")
-        self.assertIn("**Currently using** ``A`B [link](url)`` [My setup]", self.path.read_text())
+        self.assertIn("**Currently using** ``A`B [link](url)``\u2002[Full setup]", self.path.read_text(encoding="utf-8"))
 
     @patch("update_profile.urlopen")
     def test_setup_failure_keeps_previous_values(self, fetch):
