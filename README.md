@@ -9,12 +9,12 @@ I build ComfyUI nodes and command-line tools.
 ### Latest releases
 
 <!-- releases:start -->
+- [FilmComp v0.11.0](https://github.com/bardisty/comfyui-filmcomp/releases/tag/v0.11.0)<br>
+  More accurate color matching and a shadow transfer example
+- [Photo Finish v0.8.1](https://github.com/bardisty/comfyui-photo-finish/releases/tag/v0.8.1)<br>
+  Fuller captions, plus Claude Opus 5.6 and Sonnet 5.6
 - [ficha v0.88.0](https://github.com/bardisty/ficha/releases/tag/v0.88.0)<br>
   Pricing for Opus 5.6 and Sonnet 5.6
-- [MiniMax H3 Pro v0.11.0](https://github.com/bardisty/comfyui-minimax-h3-pro/releases/tag/v0.11.0)<br>
-  Fix garbled video on GPUs with limited memory
-- [Open H3 Regenerate 2K v0.1.2](https://github.com/bardisty/comfyui-open-h3-regenerate-2k/releases/tag/v0.1.2)<br>
-  Faster decoding for long videos
 <!-- releases:end -->
 
 <!-- setup:start -->
