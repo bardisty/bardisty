@@ -9,12 +9,12 @@ I build ComfyUI nodes and command-line tools.
 ### Latest releases
 
 <!-- releases:start -->
+- [MiniMax H3 Pro v0.12.0](https://github.com/bardisty/comfyui-minimax-h3-pro/releases/tag/v0.12.0)<br>
+  Faster hi-res and Remake retries, clips at any frame rate and a dependable…
+- [Topaz API v0.4.0](https://github.com/bardisty/comfyui-topaz-api/releases/tag/v0.4.0)<br>
+  Live progress, fewer wasted credits and saved job settings
 - [FilmComp v0.11.0](https://github.com/bardisty/comfyui-filmcomp/releases/tag/v0.11.0)<br>
   More accurate color matching and a shadow transfer example
-- [Photo Finish v0.8.1](https://github.com/bardisty/comfyui-photo-finish/releases/tag/v0.8.1)<br>
-  Fuller captions, plus Claude Opus 5.6 and Sonnet 5.6
-- [ficha v0.88.0](https://github.com/bardisty/ficha/releases/tag/v0.88.0)<br>
-  Pricing for Opus 5.6 and Sonnet 5.6
 <!-- releases:end -->
 
 <!-- setup:start -->
