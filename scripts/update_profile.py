@@ -25,6 +25,7 @@ NAMES = {
 
 # Optional one-liners for releases whose titles need a little editing.
 SUMMARIES = {
+    ("bardisty/comfyui-minimax-h3-pro", "v0.11.0"): "Fix garbled video on GPUs with limited memory",
     ("bardisty/comfyui-open-h3-regenerate-2k", "v0.1.2"): "Faster decoding for long videos",
     ("bardisty/comfyui-filmcomp", "v0.10.0"): "Finish a shot in one node",
     ("bardisty/comfyui-topaz-api", "v0.3.0"): "Estimate credits and recover jobs",
@@ -50,23 +51,53 @@ def pages(endpoint):
 
 def latest():
     repos = {
-        repo["full_name"] for repo in pages("users/bardisty/repos")
+        repo["full_name"]: repo.get("description") for repo in pages("users/bardisty/repos")
         if not (repo["private"] or repo["fork"] or repo["archived"])
         and repo["full_name"] != "bardisty/bardisty"
     }
     if not repos:
         raise ValueError("No public repositories returned")
-    repos.add("ymmv-fyi/ymmv")
+    repos["ymmv-fyi/ymmv"] = "Publish and compare developer setups from the command line"
     releases = []
     for repo in sorted(repos):
         for release in pages(f"repos/{repo}/releases"):
             if not release["draft"] and not release["prerelease"] and release["published_at"]:
-                releases.append((repo, release))
+                releases.append((repo, release, repos[repo]))
     if len(releases) < COUNT:
         raise ValueError("Too few published releases to refresh the profile")
     # GitHub returns UTC timestamps. Tag order can differ from publication order.
     releases.sort(key=lambda item: item[1]["published_at"], reverse=True)
     return releases[:COUNT]
+
+
+def notes_summary(body):
+    """Prefer product changes over maintenance in GitHub-generated notes."""
+    fallback = ""
+    body = re.sub(r"<!--.*?-->|\x60{3}.*?\x60{3}", "", body, flags=re.S)
+    for line in body.splitlines():
+        line = line.strip().removeprefix("- ").removeprefix("* ").strip("* ")
+        if not line or line.startswith(("#", "<", "!", "[")):
+            continue
+        line = re.sub(r"\s+by @\S+ in https?://\S+$", "", line)
+        if re.search(r"https?://|^@\S+|^full changelog", line, re.I):
+            continue
+        line = line.replace("**", "").replace("\x60", "")
+        line = re.split(r"\.(?:\s|$)", line, maxsplit=1)[0]
+        prefix, sep, change = line.partition(": ")
+        if sep and re.fullmatch(r"[a-z][\w(), -]*!?", prefix):
+            kind = prefix.split("(")[0]
+            if kind in ("ci", "deps", "test", "tests", "docs", "chore", "build"):
+                if kind == "deps" or prefix.startswith("chore(deps"):
+                    fallback = "Dependency updates"
+                elif not fallback:
+                    fallback = "Documentation updates" if kind == "docs" else "Project maintenance"
+                continue
+            if kind == "pricing" and change.startswith("add "):
+                return "Pricing for " + change[4:]
+            line = change.strip()
+        if line:
+            return line[0].upper() + line[1:]
+    return fallback
 
 
 def summary(release, name):
@@ -77,13 +108,7 @@ def summary(release, name):
             title = title[len(prefix):].lstrip(" :,-\u2013\u2014\u00b7")
     if title:
         return title
-    # A version-only title can still have a useful first sentence in its notes.
-    for line in (release.get("body") or "").splitlines():
-        line = line.strip().removeprefix("- ").removeprefix("* ").strip("* ")
-        if not line or line.startswith(("#", "<", "!", "[")) or "https://" in line:
-            continue
-        return re.split(r"\.(?:\s|$)", line.replace("**", ""), maxsplit=1)[0]
-    return ""
+    return notes_summary(release.get("body") or "")
 
 
 def normalize(text):
@@ -96,15 +121,20 @@ def plain(text):
     return re.sub(r"([\\\[\]*_\x60~])", r"\\\1", text)
 
 
-def entry(repo, release):
+def entry(repo, release, description=None):
     tag = release["tag_name"]
     name = NAMES.get(repo, repo.split("/")[1])
     url = f"https://github.com/{repo}/releases/tag/{quote(tag, safe='')}"
     link = f"- [{plain(name)} {plain(tag)}]({url})"
-    note = SUMMARIES.get((repo, tag)) or summary(release, name)
+    note = (
+        SUMMARIES.get((repo, tag))
+        or summary(release, name)
+        or (description or "").strip()
+        or "See release details"
+    )
     if len(note) > 80:
         note = note[:80].rsplit(" ", 1)[0].rstrip(" ,.") + "…"
-    return link + f"<br>\n  {plain(note)}" if note else link
+    return link + f"<br>\n  {plain(note)}"
 
 
 def releases():

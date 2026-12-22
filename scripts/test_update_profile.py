@@ -121,6 +121,24 @@ class ProfileTests(TestCase):
                     profile.update(self.path)
                 self.assertEqual(self.path.read_bytes(), bad)
 
+    def test_generated_notes_prefer_user_facing_changes(self):
+        body = """<!-- auto-generated -->
+## What's Changed
+* deps: bump library by @dependabot[bot] in https://github.com/bardisty/ficha/pull/533
+### Model pricing
+* pricing: add Opus 5.6 and Sonnet 5.6 by @bardisty in https://github.com/bardisty/ficha/pull/535
+**Full Changelog**: https://github.com/bardisty/ficha/compare/v1...v2"""
+        item = release(2, name="v2", body=body)
+        self.assertEqual(profile.summary(item, "ficha"), "Pricing for Opus 5.6 and Sonnet 5.6")
+        self.assertEqual(profile.notes_summary(body.split("###")[0]), "Dependency updates")
+
+    def test_generated_fixes_and_fallbacks(self):
+        item = release(2, name=None, body="* fix(ui): restore colors by @user in https://github.com/a/b/pull/9")
+        self.assertEqual(profile.summary(item, "ficha"), "Restore colors")
+        item["body"] = "**Full Changelog**: https://github.com/a/b/compare/v1...v2"
+        self.assertTrue(profile.entry("a/b", item, "Track costs").endswith("  Track costs"))
+        self.assertTrue(profile.entry("a/b", item).endswith("  See release details"))
+
     def test_release_content_is_plain_text(self):
         item = release(1, tag_name="test/v1", name="test/v1: Fix [UI] <br>\n*layout*")
         self.assertEqual(
