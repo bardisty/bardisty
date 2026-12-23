@@ -9,12 +9,12 @@ I build ComfyUI nodes and command-line tools.
 ### Latest releases
 
 <!-- releases:start -->
+- [FilmComp v0.12.0](https://github.com/bardisty/comfyui-filmcomp/releases/tag/v0.12.0)<br>
+  Cancel works on slow nodes, and exports reopen their workflow
+- [Open H3 Regenerate 2K v0.2.0](https://github.com/bardisty/comfyui-open-h3-regenerate-2k/releases/tag/v0.2.0)<br>
+  ---
 - [Photo Finish v0.9.0](https://github.com/bardisty/comfyui-photo-finish/releases/tag/v0.9.0)<br>
   Queue a whole folder and change the finish in seconds
-- [MiniMax H3 Pro v0.12.0](https://github.com/bardisty/comfyui-minimax-h3-pro/releases/tag/v0.12.0)<br>
-  Faster hi-res and Remake retries, clips at any frame rate and a dependable…
-- [Topaz API v0.4.0](https://github.com/bardisty/comfyui-topaz-api/releases/tag/v0.4.0)<br>
-  Live progress, fewer wasted credits and saved job settings
 <!-- releases:end -->
 
 <!-- setup:start -->
